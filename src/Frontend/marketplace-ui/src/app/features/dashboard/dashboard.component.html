@@ -1,0 +1,60 @@
+<div class="dashboard">
+  <header class="dashboard-header">
+    <h1>Service Marketplace</h1>
+    <div class="user-info">
+      <span>{{ currentUser?.firstName }} {{ currentUser?.lastName }}</span>
+      <button class="btn-logout" (click)="logout()">Logout</button>
+    </div>
+  </header>
+
+  <nav class="dashboard-nav">
+    <a routerLink="/dashboard" class="nav-item active">Dashboard</a>
+    <a routerLink="/orders" class="nav-item">My Orders</a>
+    @if (currentUser?.userType === UserType.Client) {
+      <a routerLink="/orders/new" class="nav-item">Create Order</a>
+    }
+  </nav>
+
+  <main class="dashboard-content">
+    <div class="welcome-card">
+      <h2>Welcome back, {{ currentUser?.firstName }}!</h2>
+      <p>{{ currentUser?.userType === UserType.Provider ? 'You are a service provider' : 'You are a client' }}</p>
+      @if (currentUser?.userType === UserType.Provider) {
+        <p class="rating">Rating: {{ currentUser?.rating | number:'1.1-1' }} ({{ currentUser?.totalReviews }} reviews)</p>
+      }
+    </div>
+
+    <div class="orders-section">
+      <div class="section-header">
+        <h3>Recent Orders</h3>
+        <a routerLink="/orders" class="view-all">View All</a>
+      </div>
+
+      @if (isLoading) {
+        <div class="loading">Loading...</div>
+      } @else if (recentOrders.length === 0) {
+        <div class="empty-state">
+          <p>No orders yet</p>
+          @if (currentUser?.userType === UserType.Client) {
+            <a routerLink="/orders/new" class="btn-primary">Create Your First Order</a>
+          }
+        </div>
+      } @else {
+        <div class="orders-list">
+          @for (order of recentOrders; track order.id) {
+            <div class="order-card" [routerLink]="['/orders', order.id]">
+              <div class="order-info">
+                <h4>{{ order.title }}</h4>
+                <p class="category">{{ order.serviceCategory }}</p>
+              </div>
+              <div class="order-meta">
+                <span class="status" [class]="'status-' + order.status">{{ order.status }}</span>
+                <span class="price">${{ order.price }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </main>
+</div>

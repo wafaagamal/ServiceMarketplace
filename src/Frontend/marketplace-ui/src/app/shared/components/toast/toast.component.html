@@ -1,0 +1,65 @@
+<div class="toast-container">
+  @for (notification of notifications; track notification.id) {
+    <div 
+      class="toast" 
+      [class]="'toast-' + notification.type"
+      [class.has-details]="notification.details && notification.details.length > 0"
+      [class.expanded]="notification.expanded"
+    >
+      <div class="toast-main" (click)="toggleDetails(notification)">
+        <div class="toast-icon">
+          @switch (notification.type) {
+            @case ('success') { <span>✓</span> }
+            @case ('error') { <span>✕</span> }
+            @case ('warning') { <span>⚠</span> }
+            @case ('info') { <span>ℹ</span> }
+          }
+        </div>
+        <div class="toast-content">
+          <div class="toast-title">{{ notification.title }}</div>
+          @if (notification.message) {
+            <div class="toast-message">{{ notification.message }}</div>
+          }
+          @if (notification.details && notification.details.length > 0) {
+            <div class="toast-expand-hint">
+              @if (notification.expanded) {
+                <span>▲ Hide details</span>
+              } @else {
+                <span>▼ Show details ({{ notification.details.length }})</span>
+              }
+            </div>
+          }
+        </div>
+        @if (notification.dismissible !== false) {
+          <button 
+            class="toast-close" 
+            (click)="dismiss(notification.id); $event.stopPropagation()"
+            aria-label="Dismiss notification"
+          >×</button>
+        }
+      </div>
+      
+      @if (notification.expanded && notification.details && notification.details.length > 0) {
+        <div class="toast-details">
+          <ul>
+            @for (detail of notification.details; track detail) {
+              <li>{{ detail }}</li>
+            }
+          </ul>
+        </div>
+      }
+      
+      @if (notification.action) {
+        <div class="toast-actions">
+          <button 
+            class="toast-action-btn"
+            [class.primary]="notification.action.primary"
+            (click)="executeAction(notification)"
+          >
+            {{ notification.action.label }}
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>

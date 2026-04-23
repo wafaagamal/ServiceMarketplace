@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: service-marketplace
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: marketplace-config
+  namespace: service-marketplace
+data:
+  JWT_SECRET: "YourSuperSecretKeyThatIsAtLeast32CharactersLong!"
+  JWT_ISSUER: "ServiceMarketplace.Identity"
+  JWT_AUDIENCE: "ServiceMarketplace"
+  RABBITMQ_HOST: "rabbitmq-service"
+  RABBITMQ_PORT: "5672"
+  RABBITMQ_USER: "guest"
+  RABBITMQ_PASS: "guest"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: marketplace-secrets
+  namespace: service-marketplace
+type: Opaque
+stringData:
+  SA_PASSWORD: "YourStrong@Password123"
+  CONNECTION_STRING_IDENTITY: "Server=sqlserver-service;Database=IdentityDb;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True"
+  CONNECTION_STRING_USERS: "Server=sqlserver-service;Database=UsersDb;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True"
+  CONNECTION_STRING_ORDERS: "Server=sqlserver-service;Database=OrdersDb;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True"
+  CONNECTION_STRING_NOTIFICATIONS: "Server=sqlserver-service;Database=NotificationsDb;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True"

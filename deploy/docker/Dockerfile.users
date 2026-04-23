@@ -1,0 +1,22 @@
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+WORKDIR /app
+EXPOSE 5002
+
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+COPY ["src/Services/Users/Users.API/Users.API.csproj", "Services/Users/Users.API/"]
+COPY ["src/Shared/Shared.Contracts/Shared.Contracts.csproj", "Shared/Shared.Contracts/"]
+COPY ["src/Shared/Shared.Infrastructure/Shared.Infrastructure.csproj", "Shared/Shared.Infrastructure/"]
+RUN dotnet restore "Services/Users/Users.API/Users.API.csproj"
+COPY src/Services/Users/ Services/Users/
+COPY src/Shared/ Shared/
+WORKDIR "/src/Services/Users/Users.API"
+RUN dotnet build "Users.API.csproj" -c Release -o /app/build
+
+FROM build AS publish
+RUN dotnet publish "Users.API.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+ENTRYPOINT ["dotnet", "Users.API.dll"]

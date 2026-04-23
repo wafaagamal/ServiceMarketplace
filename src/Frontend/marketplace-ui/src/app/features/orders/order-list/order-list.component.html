@@ -1,0 +1,61 @@
+<div class="order-list-page">
+  <header>
+    <h2>My Orders</h2>
+    <a routerLink="/orders/new" class="btn-primary">New Order</a>
+  </header>
+  
+  <div class="filters">
+    <button 
+      (click)="filterStatus = undefined; loadOrders()" 
+      [class.active]="!filterStatus"
+    >
+      All
+    </button>
+    <button 
+      (click)="filterStatus = OrderStatus.Pending; loadOrders()" 
+      [class.active]="filterStatus === OrderStatus.Pending"
+    >
+      Pending
+    </button>
+    <button 
+      (click)="filterStatus = OrderStatus.InProgress; loadOrders()" 
+      [class.active]="filterStatus === OrderStatus.InProgress"
+    >
+      In Progress
+    </button>
+    <button 
+      (click)="filterStatus = OrderStatus.Completed; loadOrders()" 
+      [class.active]="filterStatus === OrderStatus.Completed"
+    >
+      Completed
+    </button>
+  </div>
+
+  @if (orders.length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">📦</div>
+      <h3>No orders found</h3>
+      <p>Create your first order to get started</p>
+      <a routerLink="/orders/new" class="btn-primary">Create Order</a>
+    </div>
+  }
+
+  @for (order of orders; track order.id) {
+    <div class="order-item" [routerLink]="['/orders', order.id]">
+      <div class="order-content">
+        <h3>{{ order.title }}</h3>
+        <p class="order-meta">
+          <span class="category">{{ order.serviceCategory }}</span>
+          <span class="separator">•</span>
+          <span class="address">{{ order.address }}</span>
+        </p>
+      </div>
+      <div class="order-info">
+        <span class="status" [class]="'status-' + getStatusClass(order.status)">
+          {{ formatStatus(order.status) }}
+        </span>
+        <span class="price">${{ order.price | number:'1.2-2' }}</span>
+      </div>
+    </div>
+  }
+</div>

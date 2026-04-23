@@ -1,0 +1,184 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: users-api
+  namespace: service-marketplace
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: users-api
+  template:
+    metadata:
+      labels:
+        app: users-api
+    spec:
+      containers:
+        - name: users-api
+          image: ${DOCKER_REGISTRY}/users-api:latest
+          ports:
+            - containerPort: 5002
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: ASPNETCORE_URLS
+              value: "http://+:5002"
+            - name: ConnectionStrings__DefaultConnection
+              valueFrom:
+                secretKeyRef:
+                  name: marketplace-secrets
+                  key: CONNECTION_STRING_USERS
+            - name: Jwt__Secret
+              valueFrom:
+                configMapKeyRef:
+                  name: marketplace-config
+                  key: JWT_SECRET
+            - name: RabbitMQ__HostName
+              valueFrom:
+                configMapKeyRef:
+                  name: marketplace-config
+                  key: RABBITMQ_HOST
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: users-api-service
+  namespace: service-marketplace
+spec:
+  selector:
+    app: users-api
+  ports:
+    - port: 5002
+      targetPort: 5002
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-api
+  namespace: service-marketplace
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: orders-api
+  template:
+    metadata:
+      labels:
+        app: orders-api
+    spec:
+      containers:
+        - name: orders-api
+          image: ${DOCKER_REGISTRY}/orders-api:latest
+          ports:
+            - containerPort: 5003
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: ASPNETCORE_URLS
+              value: "http://+:5003"
+            - name: ConnectionStrings__DefaultConnection
+              valueFrom:
+                secretKeyRef:
+                  name: marketplace-secrets
+                  key: CONNECTION_STRING_ORDERS
+            - name: Jwt__Secret
+              valueFrom:
+                configMapKeyRef:
+                  name: marketplace-config
+                  key: JWT_SECRET
+            - name: RabbitMQ__HostName
+              valueFrom:
+                configMapKeyRef:
+                  name: marketplace-config
+                  key: RABBITMQ_HOST
+            - name: GrpcServices__UsersService
+              value: "http://users-api-service:5002"
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-api-service
+  namespace: service-marketplace
+spec:
+  selector:
+    app: orders-api
+  ports:
+    - port: 5003
+      targetPort: 5003
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notifications-api
+  namespace: service-marketplace
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: notifications-api
+  template:
+    metadata:
+      labels:
+        app: notifications-api
+    spec:
+      containers:
+        - name: notifications-api
+          image: ${DOCKER_REGISTRY}/notifications-api:latest
+          ports:
+            - containerPort: 5004
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: ASPNETCORE_URLS
+              value: "http://+:5004"
+            - name: ConnectionStrings__DefaultConnection
+              valueFrom:
+                secretKeyRef:
+                  name: marketplace-secrets
+                  key: CONNECTION_STRING_NOTIFICATIONS
+            - name: Jwt__Secret
+              valueFrom:
+                configMapKeyRef:
+                  name: marketplace-config
+                  key: JWT_SECRET
+            - name: RabbitMQ__HostName
+              valueFrom:
+                configMapKeyRef:
+                  name: marketplace-config
+                  key: RABBITMQ_HOST
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notifications-api-service
+  namespace: service-marketplace
+spec:
+  selector:
+    app: notifications-api
+  ports:
+    - port: 5004
+      targetPort: 5004
+  type: ClusterIP

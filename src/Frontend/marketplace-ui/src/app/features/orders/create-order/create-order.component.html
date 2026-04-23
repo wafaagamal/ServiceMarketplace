@@ -1,0 +1,105 @@
+<div class="create-order-page">
+  <h2>Create New Order</h2>
+  
+  @if (errorMessage) {
+    <div class="error-banner">
+      <span class="error-icon">!</span>
+      <div class="error-content">
+        <strong>{{ errorMessage }}</strong>
+        @if (fieldErrors && fieldErrors.length > 0) {
+          <ul class="field-errors">
+            @for (err of fieldErrors; track err) {
+              <li>{{ err }}</li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  }
+  
+  <form (ngSubmit)="onSubmit()" #orderForm="ngForm">
+    <div class="form-group" [class.has-error]="hasFieldError('serviceCategory')">
+      <label>Service Category <span class="required">*</span></label>
+      <select [(ngModel)]="order.serviceCategory" name="category" required>
+        <option value="">Select a category</option>
+        <option value="Cleaning">Cleaning</option>
+        <option value="Plumbing">Plumbing</option>
+        <option value="Electrical">Electrical</option>
+        <option value="Moving">Moving</option>
+        <option value="Delivery">Delivery</option>
+        <option value="Other">Other</option>
+      </select>
+      @if (hasFieldError('serviceCategory')) {
+        <span class="field-error">{{ getFieldError('serviceCategory') }}</span>
+      }
+    </div>
+    
+    <div class="form-group" [class.has-error]="hasFieldError('title')">
+      <label>Title <span class="required">*</span></label>
+      <input 
+        type="text" 
+        [(ngModel)]="order.title" 
+        name="title" 
+        placeholder="Brief description of what you need" 
+        required 
+        minlength="3"
+        maxlength="100"
+      />
+      @if (hasFieldError('title')) {
+        <span class="field-error">{{ getFieldError('title') }}</span>
+      }
+    </div>
+    
+    <div class="form-group">
+      <label>Description</label>
+      <textarea 
+        [(ngModel)]="order.description" 
+        name="description" 
+        rows="4" 
+        placeholder="Provide detailed description of the service needed..."
+        maxlength="2000"
+      ></textarea>
+      <span class="char-count">{{ (order.description || '').length }}/2000</span>
+    </div>
+    
+    <div class="form-row">
+      <div class="form-group" [class.has-error]="hasFieldError('price')">
+        <label>Budget ($) <span class="required">*</span></label>
+        <input 
+          type="number" 
+          [(ngModel)]="order.price" 
+          name="price" 
+          required 
+          min="1"
+          placeholder="Enter your budget"
+        />
+        @if (hasFieldError('price')) {
+          <span class="field-error">{{ getFieldError('price') }}</span>
+        }
+      </div>
+      <div class="form-group" [class.has-error]="hasFieldError('address')">
+        <label>Address <span class="required">*</span></label>
+        <input 
+          type="text" 
+          [(ngModel)]="order.address" 
+          name="address" 
+          required 
+          placeholder="Service location"
+        />
+        @if (hasFieldError('address')) {
+          <span class="field-error">{{ getFieldError('address') }}</span>
+        }
+      </div>
+    </div>
+    
+    @if (locationStatus) {
+      <div class="location-status" [class.success]="locationObtained">
+        {{ locationStatus }}
+      </div>
+    }
+    
+    <button type="submit" class="btn-primary" [disabled]="isLoading || !orderForm.valid">
+      {{ isLoading ? 'Creating...' : 'Create Order' }}
+    </button>
+  </form>
+</div>

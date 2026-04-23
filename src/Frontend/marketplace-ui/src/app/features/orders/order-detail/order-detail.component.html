@@ -1,0 +1,228 @@
+<!-- Loading State -->
+@if (isLoading) {
+  <div class="loading">
+    <div class="spinner"></div>
+    <p>Loading order details...</p>
+  </div>
+}
+
+<!-- Error State -->
+@if (loadError && !isLoading) {
+  <div class="error-state">
+    <div class="error-icon">!</div>
+    <h3>{{ loadError.title }}</h3>
+    <p>{{ loadError.message }}</p>
+    @if (loadError.canRetry) {
+      <button class="btn-primary" (click)="retryLoad()">Try Again</button>
+    }
+    <button class="btn" (click)="goBack()">Go Back</button>
+  </div>
+}
+
+<!-- Order Detail -->
+@if (order && !isLoading) {
+  <div class="order-detail">
+    <!-- Back Button -->
+    <button class="back-btn" (click)="goBack()">
+      <span class="back-arrow">←</span> Back to Orders
+    </button>
+
+    <!-- Header -->
+    <header class="order-header">
+      <div class="title-section">
+        <h1>{{ order.title }}</h1>
+        <span class="order-id">Order #{{ order.id | slice:0:8 }}</span>
+      </div>
+      <span class="status-badge" [class]="'status-' + getStatusClass(order.status)">
+        {{ formatStatus(order.status) }}
+      </span>
+    </header>
+
+    <!-- Order Information Card -->
+    <div class="info-card">
+      <h3>Order Details</h3>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="label">Category</span>
+          <span class="value">{{ order.serviceCategory }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Price</span>
+          <span class="value price">${{ order.price | number:'1.2-2' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Address</span>
+          <span class="value">{{ order.address }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Created</span>
+          <span class="value">{{ order.createdAt | date:'medium' }}</span>
+        </div>
+        @if (order.scheduledAt) {
+          <div class="info-item">
+            <span class="label">Scheduled For</span>
+            <span class="value">{{ order.scheduledAt | date:'medium' }}</span>
+          </div>
+        }
+        @if (order.providerId) {
+          <div class="info-item">
+            <span class="label">Provider</span>
+            <span class="value">{{ order.providerId | slice:0:8 }}...</span>
+          </div>
+        }
+      </div>
+      
+      @if (order.description) {
+        <div class="description-section">
+          <span class="label">Description</span>
+          <p class="description">{{ order.description }}</p>
+        </div>
+      }
+    </div>
+
+    <!-- Status Messages -->
+    @if (isOwner) {
+      @switch (order.status) {
+        @case (OrderStatus.Pending) {
+          <div class="status-message pending">
+            <span class="status-icon">⏳</span>
+            <div class="status-content">
+              <strong>Waiting for a provider</strong>
+              <p>Your order is visible to service providers in your area. You'll be notified when someone accepts it.</p>
+            </div>
+          </div>
+        }
+        @case (OrderStatus.Accepted) {
+          <div class="status-message accepted">
+            <span class="status-icon">✓</span>
+            <div class="status-content">
+              <strong>Provider assigned!</strong>
+              <p>A service provider has accepted your order and will start work soon.</p>
+            </div>
+          </div>
+        }
+        @case (OrderStatus.InProgress) {
+          <div class="status-message inprogress">
+            <span class="status-icon">🔧</span>
+            <div class="status-content">
+              <strong>Work in progress</strong>
+              <p>The provider is currently working on your order.</p>
+            </div>
+          </div>
+        }
+      }
+    }
+
+    @if (order.status === OrderStatus.Completed) {
+      <div class="status-message completed">
+        <span class="status-icon">✅</span>
+        <div class="status-content">
+          <strong>Order completed!</strong>
+          <p>This order has been successfully completed.</p>
+        </div>
+      </div>
+    }
+
+    @if (order.status === OrderStatus.Cancelled) {
+      <div class="status-message cancelled">
+        <span class="status-icon">✕</span>
+        <div class="status-content">
+          <strong>Order cancelled</strong>
+          <p>This order has been cancelled.</p>
+          @if (order.cancellationReason) {
+            <p class="reason">Reason: {{ order.cancellationReason }}</p>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Action Buttons -->
+    <div class="actions-section">
+      <!-- Client Actions -->
+      @if (isOwner && order.status === OrderStatus.Pending) {
+        <button class="btn btn-danger" (click)="cancelOrder()" [disabled]="isProcessing">
+          @if (isProcessing) {
+            <span class="btn-spinner"></span> Cancelling...
+          } @else {
+            Cancel Order
+          }
+        </button>
+      }
+
+      <!-- Provider Actions -->
+      @if (canAccept) {
+        <button class="btn btn-primary btn-lg" (click)="acceptOrder()" [disabled]="isProcessing">
+          @if (isProcessing) {
+            <span class="btn-spinner"></span> Accepting...
+          } @else {
+            Accept This Order
+          }
+        </button>
+      }
+
+      @if (canUpdateStatus) {
+        @if (order.status === OrderStatus.Accepted) {
+          <button class="btn btn-primary btn-lg" (click)="updateStatus(OrderStatus.InProgress)" [disabled]="isProcessing">
+            @if (isProcessing) {
+              <span class="btn-spinner"></span> Starting...
+            } @else {
+              Start Work
+            }
+          </button>
+        }
+        @if (order.status === OrderStatus.InProgress) {
+          <button class="btn btn-success btn-lg" (click)="updateStatus(OrderStatus.Completed)" [disabled]="isProcessing">
+            @if (isProcessing) {
+              <span class="btn-spinner"></span> Completing...
+            } @else {
+              ✓ Mark as Complete
+            }
+          </button>
+        }
+      }
+    </div>
+
+    <!-- Timeline (if has history) -->
+    @if (order.acceptedAt || order.startedAt || order.completedAt) {
+      <div class="timeline-card">
+        <h3>Order Timeline</h3>
+        <div class="timeline">
+          <div class="timeline-item completed">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <span class="timeline-label">Order Created</span>
+              <span class="timeline-date">{{ order.createdAt | date:'short' }}</span>
+            </div>
+          </div>
+          @if (order.acceptedAt) {
+            <div class="timeline-item completed">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">
+                <span class="timeline-label">Provider Accepted</span>
+                <span class="timeline-date">{{ order.acceptedAt | date:'short' }}</span>
+              </div>
+            </div>
+          }
+          @if (order.startedAt) {
+            <div class="timeline-item completed">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">
+                <span class="timeline-label">Work Started</span>
+                <span class="timeline-date">{{ order.startedAt | date:'short' }}</span>
+              </div>
+            </div>
+          }
+          @if (order.completedAt) {
+            <div class="timeline-item completed">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">
+                <span class="timeline-label">Order Completed</span>
+                <span class="timeline-date">{{ order.completedAt | date:'short' }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+}

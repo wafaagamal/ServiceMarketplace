@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+option csharp_namespace = "Shared.Contracts.Protos";
+
+package orders;
+
+import "google/protobuf/timestamp.proto";
+
+service OrderService {
+  rpc GetOrder (GetOrderRequest) returns (OrderResponse);
+  rpc GetOrdersByUser (GetOrdersByUserRequest) returns (OrdersResponse);
+  rpc GetOrdersByProvider (GetOrdersByProviderRequest) returns (OrdersResponse);
+  rpc CreateOrder (CreateOrderRequest) returns (OrderResponse);
+  rpc UpdateOrderStatus (UpdateOrderStatusRequest) returns (OrderResponse);
+}
+
+message GetOrderRequest {
+  string order_id = 1;
+}
+
+message GetOrdersByUserRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message GetOrdersByProviderRequest {
+  string provider_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message CreateOrderRequest {
+  string client_id = 1;
+  string provider_id = 2;
+  string service_category = 3;
+  string title = 4;
+  string description = 5;
+  double price = 6;
+  double latitude = 7;
+  double longitude = 8;
+  string address = 9;
+  google.protobuf.Timestamp scheduled_at = 10;
+}
+
+message UpdateOrderStatusRequest {
+  string order_id = 1;
+  OrderStatus new_status = 2;
+  string updated_by = 3;
+}
+
+message OrderResponse {
+  string id = 1;
+  string client_id = 2;
+  string provider_id = 3;
+  string service_category = 4;
+  string title = 5;
+  string description = 6;
+  double price = 7;
+  OrderStatus status = 8;
+  double latitude = 9;
+  double longitude = 10;
+  string address = 11;
+  google.protobuf.Timestamp created_at = 12;
+  google.protobuf.Timestamp scheduled_at = 13;
+  google.protobuf.Timestamp completed_at = 14;
+}
+
+message OrdersResponse {
+  repeated OrderResponse orders = 1;
+  int32 total_count = 2;
+}
+
+enum OrderStatus {
+  ORDER_STATUS_UNSPECIFIED = 0;
+  ORDER_STATUS_PENDING = 1;
+  ORDER_STATUS_ACCEPTED = 2;
+  ORDER_STATUS_IN_PROGRESS = 3;
+  ORDER_STATUS_COMPLETED = 4;
+  ORDER_STATUS_CANCELLED = 5;
+  ORDER_STATUS_DISPUTED = 6;
+}
